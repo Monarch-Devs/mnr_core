@@ -1,39 +1,38 @@
-local groupsCache = {}
-
 local _groups = {}
 local _categories = {}
 
-function groupsCache.addGroup(name, group)
+---@class MnrGroups
+local MnrGroups = {}
+
+function MnrGroups.add(name, group)
     _groups[name] = group
 
     if not _categories[group.cat] then
         _categories[group.cat] = {}
     end
 
-    local categoryCache = _categories[group.cat]
-    categoryCache[#categoryCache + 1] = name
+    _categories[group.cat][name] = true
 end
 
-function groupsCache.getGroup(name)
+function MnrGroups.get(name)
     return _groups[name] or false
 end
 
-function groupsCache.getCatGroups(cat)
-    local category = _categories[cat]
-    if not category then
+function MnrGroups.getAll()
+    return _groups
+end
+
+function MnrGroups.getCat(cat)
+    if not _categories[cat] then
         return false
     end
 
     local result = {}
-    for i = 1, #category do
-        result[i] = _groups[category[i]]
+    for name in pairs(_categories[cat]) do
+        result[#result + 1] = _groups[name]
     end
 
     return result
 end
 
-function groupsCache.getAllGroups()
-    return _groups
-end
-
-return groupsCache
+return MnrGroups

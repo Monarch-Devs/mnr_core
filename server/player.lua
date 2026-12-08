@@ -3,7 +3,7 @@ local maxCharacters = GetConvarInt('mnr:maxCharacters', 2)
 
 local config = mnr.import('config/server', 'lua', true)
 
-local groupsCache = mnr.import('server/groups/cache', 'lua', true)
+local MnrGroups = mnr.import('server/groups/cache', 'lua', true)
 
 local playersCache = mnr.import('server/player/cache', 'lua', true)
 local utils = mnr.import('server/player/utils', 'lua', true)
@@ -100,7 +100,7 @@ end)
 ---@param source number
 ---@param character table
 ---@param slot number
----@return number | false, string | nil
+---@return number | false, string?
 mnr.rpc.handle('mnr_core:server:CreateCharacter', function(source, character, slot)
     local player = playersCache.getPlayer(source)
     if not player then
@@ -152,7 +152,7 @@ mnr.rpc.handle('mnr_core:server:SelectCharacter', function(source, slot)
 
     for _, data in ipairs(player.groups or {}) do
         if type(data) == 'table' then
-            local group = groupsCache.getGroup(data.name)
+            local group = MnrGroups.get(data.name)
             if group then
                 group.online[player.charId] = source
             end
@@ -176,7 +176,7 @@ local function onPlayerDropped(reason)
 
     for _, data in ipairs(player.groups or {}) do
         if type(data) == 'table' then
-            local group = groupsCache.getGroup(data.name)
+            local group = MnrGroups.get(data.name)
             if group then
                 group.online[player.charId] = nil
             end

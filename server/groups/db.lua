@@ -77,7 +77,7 @@ end
 local GET_CHAR_GROUPS = 'SELECT `charId`, `grade` FROM `char_groups` WHERE `name` = ?'
 -- Database function to get char groups
 ---@param name string
----@return { charId: number, grade: number }[] | nil
+---@return { charId: number, grade: number }[]?
 function db.getCharGroups(name)
     return mnr_sql.query(GET_CHAR_GROUPS, { name })
 end
@@ -93,7 +93,7 @@ end
 
 local GET_FUNDS = 'SELECT `money`, `bank`, `black_money` FROM `group_funds` WHERE `name` = ? LIMIT 1'
 ---@param name string
----@return { money: number, bank: number, black_money: number } | nil
+---@return { money: number, bank: number, black_money: number }?
 function db.getFunds(name)
     return mnr_sql.single(GET_FUNDS, { name })
 end

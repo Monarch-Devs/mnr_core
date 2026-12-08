@@ -1,5 +1,5 @@
 local groups = mnr.import('config/groups', 'lua', true)
-local groupsCache = mnr.import('server/groups/cache', 'lua', true)
+local MnrGroups = mnr.import('server/groups/cache', 'lua', true)
 local playerCache = mnr.import('server/player/cache', 'lua', true)
 local MnrGroup = mnr.import('server/groups/class', 'lua', true)
 local db = mnr.import('server/groups/db', 'lua', true)
@@ -54,7 +54,7 @@ local function removeAssignedGrades(minGradeByGroup)
             end
         end
 
-        groupsCache.addGroup(name, MnrGroup.new(name, group.cat, { boss = group.boss, fund = group.fund }))
+        MnrGroups.add(name, MnrGroup.new(name, group.cat, { boss = group.boss, fund = group.fund }))
     end
 end
 
@@ -77,14 +77,14 @@ CreateThread(groupsCleanup)
 
 ---@param source number
 ---@param groupName string
----@return MnrPlayer | nil, MnrGroup | nil, table | nil, string | nil
+---@return MnrPlayer?, MnrGroup?, table?, string?
 local function checkGroupAction(source, groupName)
     local caller = playerCache.getPlayer(source)
     if not caller then
         return nil, nil, nil, 'no_caller'
     end
 
-    local group = groupsCache.getGroup(groupName)
+    local group = MnrGroups.get(groupName)
     if not group then
         return nil, nil, nil, 'no_group'
     end
@@ -102,7 +102,7 @@ end
 ---@param groupName string
 ---@param action 'hire' | 'fire' | 'promote'
 ---@param grade? number (Only promote)
----@return boolean success, string | nil error
+---@return boolean success, string? error
 mnr.rpc.handle('mnr_core:server:GroupBossAction', function(source, targetCharId, groupName, action, grade)
     local caller, group, callerGroup, err = checkGroupAction(source, groupName)
     if not caller or not group or not callerGroup then
@@ -161,7 +161,7 @@ end)
 
 ---@param source number
 ---@param groupName string
----@return table | false groupMoney, string | nil error
+---@return table | false groupMoney, string? error
 mnr.rpc.handle('mnr_core:server:GroupFundView', function(source, groupName)
     local caller, group, callerGroup, err = checkGroupAction(source, groupName)
     if not caller or not group or not callerGroup then
@@ -178,7 +178,7 @@ end)
 ---@param source number
 ---@param groupName string
 ---@param action 'deposit' | 'withdraw'
----@return boolean success, string | nil error
+---@return boolean success, string? error
 mnr.rpc.handle('mnr_core:server:GroupFundAction', function(source, groupName, action, amount, account)
     amount = math.floor(tonumber(amount) or 0)
     if amount <= 0 then
@@ -213,7 +213,7 @@ end)
 AddEventHandler('onResourceStop', function(name)
     if GetCurrentResourceName() ~= name then return end
 
-    for _, group in pairs(groupsCache.getAllGroups()) do
+    for _, group in pairs(MnrGroups.getAll()) do
         group:saveMoney()
     end
 end)
@@ -221,13 +221,13 @@ end)
 ---@section Exports
 
 exports('GetGroupMoney', function(name, moneyType)
-    local group = groupsCache.getGroup(name)
+    local group = MnrGroups.get(name)
 
     return group and group:getMoney(moneyType) or 0
 end)
 
 exports('SetGroupMoney', function(name, moneyType, amount, operator)
-    local group = groupsCache.getGroup(name)
+    local group = MnrGroups.get(name)
 
     return group and group:setMoney(moneyType, amount, operator) or false
 end)

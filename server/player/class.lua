@@ -1,6 +1,6 @@
 local db = mnr.import('server/player/db', 'lua', true)
 
-local groupsCache = mnr.import('server/groups/cache', 'lua', true)
+local MnrGroups = mnr.import('server/groups/cache', 'lua', true)
 
 local moneyTypes = mnr.import('config/moneyTypes', 'lua', true)
 local docsTypes = mnr.import('config/docsTypes', 'lua', true)
@@ -10,7 +10,7 @@ local maxGroups = GetConvarInt('mnr:maxGroups', 2)
 
 ---@section LOCAL HELPER FUNCTIONS
 
----@return number | nil
+---@return number?
 local function _freeSlot(groups)
     for i, v in ipairs(groups) do
         if not v then return i end
@@ -18,7 +18,7 @@ local function _freeSlot(groups)
 end
 
 ---@param name string
----@return number | nil
+---@return number?
 local function _findByName(groups, name)
     for i, v in ipairs(groups) do
         if type(v) == 'table' and v.name == name then return i end

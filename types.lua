@@ -12,9 +12,8 @@
 ---@field steam string
 ---@field discord string
 
----@class DocsType
----@field issued integer
----@field expiry integer | nil
+---@alias GroupCategories 'CIV' | 'GOV' | 'EMS' | 'ILG'
+---@alias MoneyTypes 'money' | 'bank' | 'black_money'
 
 ---@class MnrGroup
 ---@field name string
@@ -24,12 +23,18 @@
 ---@field offline table
 ---@field boss table<number, table<string, boolean>>
 ---@field fund table<number, table<string, boolean>>
----@field money { money: number, bank: number, black_money: number } | nil
+---@field money table<MoneyTypes, number>?
 ---@field new fun(name: string, cat: string, perms: table): self
 ---@field saveMoney fun(self: self)
 ---@field getMoney fun(self: self, moneyType: string): number
 ---@field setMoney fun(self: self, moneyType: string, amount: number, operator: '+' | '-'): boolean
 ---@field hasPermission fun(self: self, permission: 'boss' | 'fund', grade: number, action: string): boolean
+
+---@class MnrGroups
+---@field add fun(name: string, group: MnrGroup)
+---@field get fun(name: string): MnrGroup | false
+---@field getAll fun(): table<string, MnrGroup>
+---@field getCat fun(cat: GroupCategories): table<number, MnrGroup> | false 
 
 ---@class PlayerBio
 ---@field firstname string
@@ -38,29 +43,40 @@
 ---@field origin string
 ---@field birthdate string
 
+---@class PlayerDocs
+---@field issued integer
+---@field expiry integer?
+
+---@class PlayerStatus
+---@field health number
+---@field armour number
+---@field hunger number
+---@field thirst number
+---@field stress number
+
 ---@class MnrPlayer
 ---@field __index self
 ---@field userId number                                                                                                 User ID of the player linked to identifiers
 ---@field charId number                                                                                                 ID of the character that player is using
 ---@field source number                                                                                                 NetId (source) of the player
----@field bio PlayerBio | nil
----@field money { money: number, bank: number, black_money: number } | nil
+---@field bio PlayerBio?
+---@field money table<MoneyTypes, number>?
 ---@field groups table
----@field docs table<string, DocsType>
----@field status { health: number, armour: number, hunger: number, thirst: number, stress: number } | nil
+---@field docs table<string, PlayerDocs>
+---@field status PlayerStatus?
 ---@field new fun(userId: number, src: number): self
----@field loadChar fun(self: self, slot: number): boolean, string | nil                                                 Loads a character selected by the player in server data
+---@field loadChar fun(self: self, slot: number): boolean, string?                                                      Loads a character selected by the player in server data
 ---@field saveChar fun(self: self)
 ---@field getMoney fun(self: self, moneyType: string): number
 ---@field setMoney fun(self: self, moneyType: string, amount: number, operator?: '+' | '-'): boolean
----@field addGroup fun(self: self, cat: string, name: string, grade: number): boolean, string | nil
----@field setGroup fun(self: self, slot: number, cat: string, name: string, grade: number): boolean, string | nil
----@field getGroup fun(self: self, name: string): table | false, number | nil
----@field removeGroup fun(self: self, slot: number): boolean, string | nil
----@field setGrade fun(self: self, slot: number, grade: number): boolean, string | nil
----@field setDuty fun(self: self, slot: number, duty: boolean): boolean, string | nil                                   Used to set player duty
----@field addDoc fun(self: self, docType: string, expiry: integer): boolean, string | nil
----@field removeDoc fun(self: self, docType: string): boolean, string | nil
+---@field addGroup fun(self: self, cat: string, name: string, grade: number): boolean, string?
+---@field setGroup fun(self: self, slot: number, cat: string, name: string, grade: number): boolean, string?
+---@field getGroup fun(self: self, name: string): table | false, number?
+---@field removeGroup fun(self: self, slot: number): boolean, string?
+---@field setGrade fun(self: self, slot: number, grade: number): boolean, string?
+---@field setDuty fun(self: self, slot: number, duty: boolean): boolean, string?                                        Used to set player duty
+---@field addDoc fun(self: self, docType: string, expiry: integer): boolean, string?
+---@field removeDoc fun(self: self, docType: string): boolean, string?
 ---@field hasDoc fun(self: self, docType: string): boolean
 ---@field setStatus fun(self: self, name: string, value: number, operator?: '+' | '-'): boolean                         Used to set a specific field status value (operator can be applied to not get the value before the set)
 ---@field degradeStatus fun(self: self)                                                                                 Internal function to loop it simulating status decrease
@@ -71,18 +87,18 @@
 ---@field getUserCharacters fun(userId: number, slots: number): table<number, table>                                    Used to get user's character slots and all their characters
 ---@field getCharacter fun(userId: number, slot: number): number | false, PlayerBio | false                             Used to get a character from a precise slot
 ---@field addCharacter fun(userId: number, slot: number, char: table): number                                           Used to create a new character for a user
----@field getStatus fun(charId: number): table | nil                                                                    Used to get the status of a character
+---@field getStatus fun(charId: number): table?                                                                         Used to get the status of a character
 ---@field saveStatus fun(charId: number, data: table)                                                                   Used to save the status of a character
----@field getGroups fun(charId: number): table | nil                                                                    Used to get the groups of a character
+---@field getGroups fun(charId: number): table?                                                                         Used to get the groups of a character
 ---@field saveGroup fun(charId: number, slot: number, data: table)                                                      Used to save a group of a character
 ---@field deleteGroupBySlot fun(charId: number, slot: number)                                                           Used to delete a group using its slot
 ---@field deleteGroupByName fun(charId: number, name: string)                                                           Used to delete a group of a character
 ---@field setGrade fun(charId: number, slot: number, grade: number)                                                     Used to set the grade of a character in a group
 ---@field setDuty fun(charId: number, slot: number, duty: boolean)                                                      Used to set the duty of a character in a group
----@field getMoney fun(charId: number): table | nil                                                                     Used to get the money of a character
+---@field getMoney fun(charId: number): table?                                                                          Used to get the money of a character
 ---@field saveMoney fun(charId: number, data: table)                                                                    Used to save the money of a character
 ---@field getDocs fun(charId: number): table                                                                            Used to get the documents of a character
----@field addDoc fun(charId: number, docType: string, issued: integer, expiry: integer | nil)                           Used to add a document to a character
+---@field addDoc fun(charId: number, docType: string, issued: integer, expiry: integer?)                                Used to add a document to a character
 ---@field removeDoc fun(charId: number, docType: string)                                                                Used to remove a document from a character
 
 ---@class PlayersCache
