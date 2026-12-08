@@ -1,14 +1,12 @@
 fx_version 'cerulean'
 game 'gta5'
-lua54 'yes'
 
 name 'mnr_core'
 description 'Monarch Devs Framework'
 author 'IlMelons'
 version '1.1.1'
 repository 'https://github.com/Monarch-Devs/mnr_core'
-
-files {}
+checker 'https://raw.githubusercontent.com/Monarch-Devs/mnr_core/refs/heads/main/version.json'
 
 shared_scripts {
     '@mnr_api/api.lua',
