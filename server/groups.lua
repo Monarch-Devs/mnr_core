@@ -1,8 +1,9 @@
-local groups = mnr.import('config/groups', 'lua', true)
-local MnrGroups = mnr.import('server/groups/cache', 'lua', true)
-local playerCache = mnr.import('server/player/cache', 'lua', true)
-local MnrGroup = mnr.import('server/groups/class', 'lua', true)
-local db = mnr.import('server/groups/db', 'lua', true)
+local groups = require 'config.groups'
+
+local MnrGroups = require 'server.groups.registry'
+local playerCache = require 'server.player.registry'
+local MnrGroup = require 'server.groups.class'
+local db = require 'server.groups.database'
 
 ---@section Groups Cleanup (Needed for more scalability for a future manager/creator)
 

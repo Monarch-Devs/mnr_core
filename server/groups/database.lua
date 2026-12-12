@@ -1,9 +1,8 @@
-local db = {}
+---@class MnrGroupsDatabase
+local database = {}
 
 local GET_GROUPS_NAMES = 'SELECT `name` FROM `groups`'
--- Database function to get a groups map for cleanup
----@return table<string, true> | false
-function db.getGroupsNames()
+function database.getGroupsNames()
     local result = mnr_sql.query(GET_GROUPS_NAMES)
 
     if not result then
@@ -19,26 +18,17 @@ function db.getGroupsNames()
 end
 
 local ADD_GROUP = 'INSERT INTO `groups` (`name`, `label`, `cat`) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE `label` = VALUES(`label`), `cat` = VALUES(`cat`)'
--- Database function to update a group
----@param name string
----@param label string
----@param cat string
-function db.addGroup(name, label, cat)
+function database.addGroup(name, label, cat)
     mnr_sql.prepare(ADD_GROUP, { name, label, cat })
 end
 
 local DELETE_GROUP = 'DELETE FROM `groups` WHERE `name` = ?'
--- Database function to delete an unused group
----@param name string
-function db.deleteGroup(name)
+function database.deleteGroup(name)
     mnr_sql.prepare(DELETE_GROUP, { name })
 end
 
 local GET_GROUP_GRADES = 'SELECT `grade` FROM `group_grades` WHERE `group_name` = ?'
--- Database function to get a grades map for cleanup
----@param name string
----@return table<number, true> | false
-function db.getGroupGrades(name)
+function database.getGroupGrades(name)
     local result = mnr_sql.query(GET_GROUP_GRADES, { name })
     if not result then
         return false
@@ -53,10 +43,7 @@ function db.getGroupGrades(name)
 end
 
 local ADD_GRADES = 'INSERT INTO `group_grades` (`group_name`, `grade`, `label`) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE `label` = VALUES(`label`)'
--- Database function to update grades
----@param name string
----@param grades table
-function db.addGrades(name, grades)
+function database.addGrades(name, grades)
     local queries = {}
 
     for level, grade in pairs(grades) do
@@ -67,42 +54,28 @@ function db.addGrades(name, grades)
 end
 
 local DELETE_GRADE = 'DELETE FROM `group_grades` WHERE `group_name` = ? AND `grade` = ?'
--- Database function to delete a grade
----@param name string
----@param grade number
-function db.deleteGrade(name, grade)
+function database.deleteGrade(name, grade)
     mnr_sql.prepare(DELETE_GRADE, { name, grade })
 end
 
 local GET_CHAR_GROUPS = 'SELECT `charId`, `grade` FROM `char_groups` WHERE `name` = ?'
--- Database function to get char groups
----@param name string
----@return { charId: number, grade: number }[]?
-function db.getCharGroups(name)
+function database.getCharGroups(name)
     return mnr_sql.query(GET_CHAR_GROUPS, { name })
 end
 
 local UPDATE_CHAR_GROUP_GRADE = 'UPDATE `char_groups` SET `grade` = ? WHERE `charId` = ? AND `name` = ?'
--- Database function to fix char groups grade
----@param charId number
----@param name string
----@param grade number
-function db.updateCharGroupGrade(charId, name, grade)
+function database.updateCharGroupGrade(charId, name, grade)
     mnr_sql.prepare(UPDATE_CHAR_GROUP_GRADE, { grade, charId, name })
 end
 
 local GET_FUNDS = 'SELECT `money`, `bank`, `black_money` FROM `group_funds` WHERE `name` = ? LIMIT 1'
----@param name string
----@return { money: number, bank: number, black_money: number }?
-function db.getFunds(name)
+function database.getFunds(name)
     return mnr_sql.single(GET_FUNDS, { name })
 end
 
 local SAVE_FUNDS = 'INSERT INTO `group_funds` (`name`, `money`, `bank`, `black_money`) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE `money` = VALUES(`money`), `bank` = VALUES(`bank`), `black_money` = VALUES(`black_money`)'
----@param name string
----@param data { money: number, bank: number, black_money: number }
-function db.saveFunds(name, data)
+function database.saveFunds(name, data)
     mnr_sql.prepare(SAVE_FUNDS, { name, data.money, data.bank, data.black_money })
 end
 
-return db
+return database

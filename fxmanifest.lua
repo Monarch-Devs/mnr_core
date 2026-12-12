@@ -8,6 +8,10 @@ version '1.1.1'
 repository 'https://github.com/Monarch-Devs/mnr_core'
 checker 'https://raw.githubusercontent.com/Monarch-Devs/mnr_core/refs/heads/main/version.json'
 
+files {
+    'locales/*.json'
+}
+
 shared_scripts {
     '@mnr_api/api.lua',
 }

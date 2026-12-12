@@ -1,4 +1,6 @@
-local sanitizer = mnr.import('config/sanitizer', 'lua', true)
+local sanitizer = require 'config.sanitizer'
+
+local TRACKED_IDENTIFIERS = { license = true, license2 = true, fivem = true, steam = true, discord = true }
 
 local utils = {}
 
@@ -38,23 +40,24 @@ local function safeTruncate(str, maxBytes)
     return ''
 end
 
--- Retrieves player identifiers and returns them in a table
----@param loginId string
----@return MnrUserIdentifiers identifiers
-function utils.getIdentifiers(loginId)
-    local identifiers = {}
-    local playerIds = GetPlayerIdentifiers(loginId)
-
-    for i = 1, #playerIds do
-        local cat, identifier = string.match(playerIds[i], '([^:]+):(.+)')
-
-        ---@deprecated 'xbl' and 'live' are no longer to use in next updates because they're removing them
-        if cat ~= 'ip' and cat ~= 'xbl' and cat ~= 'live' then
-            identifiers[cat] = identifier
+---@param tempId string
+---@return MnrUserIdentifiers, MnrUserHwIdentifiers
+function utils.getIdentifiers(tempId)
+    local ids = {}
+    for _, identifier in ipairs(GetPlayerIdentifiers(tempId)) do
+        local category = identifier:match('^([%w]+):')
+        if category and TRACKED_IDENTIFIERS[category] then
+            ids[category] = identifier
         end
     end
 
-    return identifiers
+    local tks = {}
+    for i = 0, GetNumPlayerTokens(tempId) - 1 do
+        local token = GetPlayerToken(tempId, i)
+        tks[#tks + 1] = token
+    end
+
+    return ids, tks
 end
 
 -- Character Validator

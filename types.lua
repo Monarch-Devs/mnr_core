@@ -12,8 +12,15 @@
 ---@field steam string
 ---@field discord string
 
+---@alias MnrUserHwIdentifiers string[]
+
 ---@alias GroupCategories 'CIV' | 'GOV' | 'EMS' | 'ILG'
 ---@alias MoneyTypes 'money' | 'bank' | 'black_money'
+
+---@class MnrDbGroup
+---@field name string
+---@field label string
+---@field category GroupCategories
 
 ---@class MnrGroup
 ---@field name string
@@ -30,11 +37,23 @@
 ---@field setMoney fun(self: self, moneyType: string, amount: number, operator: '+' | '-'): boolean
 ---@field hasPermission fun(self: self, permission: 'boss' | 'fund', grade: number, action: string): boolean
 
----@class MnrGroups
+---@class MnrGroupsDatabase
+---@field getGroupsNames fun(): table<string, true> | false                                                             Database function to get a groups map for cleanup
+---@field addGroup fun(name: string, label: string, category: GroupCategories)                                          Database function to update a group
+---@field deleteGroup fun(name: string)                                                                                 Database function to delete an unused group
+---@field getGroupGrades fun(name: string): table<number, true> | false                                                 Database function to get a grades map for cleanup
+---@field addGrades fun(name: string, grades: table)                                                                    Database function to update grades
+---@field deleteGrade fun(name: string, grade: number)                                                                  Database function to delete a grade
+---@field getCharGroups fun(name: string): { charId: number, grade: number }[]?                                         Database function to get char groups
+---@field updateCharGroupGrade fun(charId: number, name: string, grade: number)                                         Database function to fix char groups grade
+---@field getFunds fun(name: string): table<MoneyTypes, number>?                                                        Database function to get funds of a group
+---@field saveFunds fun(name: string, data: table<MoneyTypes, number>)                                                  Database function to save funds of a group
+
+---@class MnrGroupsRegistry
 ---@field add fun(name: string, group: MnrGroup)
 ---@field get fun(name: string): MnrGroup | false
 ---@field getAll fun(): table<string, MnrGroup>
----@field getCat fun(cat: GroupCategories): table<number, MnrGroup> | false 
+---@field getCategory fun(category: GroupCategories): table<number, MnrGroup> | false 
 
 ---@class PlayerBio
 ---@field firstname string
@@ -82,6 +101,7 @@
 ---@field degradeStatus fun(self: self)                                                                                 Internal function to loop it simulating status decrease
 
 ---@class PlayerDB
+---@field searchUser fun(category: string, value: string): number?, number?
 ---@field userLogin fun(identifiers: table, maxCharacters: number): number | false                                      Used to register or update a user during login
 ---@field getUserSlots fun(userId: number): number | false                                                              Used to get user's character max slots
 ---@field getUserCharacters fun(userId: number, slots: number): table<number, table>                                    Used to get user's character slots and all their characters
@@ -101,7 +121,7 @@
 ---@field addDoc fun(charId: number, docType: string, issued: integer, expiry: integer?)                                Used to add a document to a character
 ---@field removeDoc fun(charId: number, docType: string)                                                                Used to remove a document from a character
 
----@class PlayersCache
+---@class MnrPlayersRegistry
 ---@field addQueue fun(loginId: string, userId: number)                                                                 Used to add a player with his loginId to caching queue
 ---@field getQueue fun(loginId: string): number                                                                         Used to get player's userId using his loginId after a NetId is assigned
 ---@field removeQueue fun(loginId: string)                                                                              Used to cleanup the queue table after the player is in main table

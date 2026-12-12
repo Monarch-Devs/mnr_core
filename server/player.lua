@@ -1,69 +1,88 @@
-local adaptiveCard = GetConvarBool('mnr:adaptiveCard', true) and GetResourceState('mnr_adaptivecard') == 'started'
+local ADAPTIVE_CARD = GetConvarBool('mnr:adaptiveCard', true) and GetResourceState('mnr_adaptivecard') == 'started'
 local maxCharacters = GetConvarInt('mnr:maxCharacters', 2)
 
-local config = mnr.import('config/server', 'lua', true)
+local config = require 'config.server'
 
-local MnrGroups = mnr.import('server/groups/cache', 'lua', true)
-
-local playersCache = mnr.import('server/player/cache', 'lua', true)
-local utils = mnr.import('server/player/utils', 'lua', true)
-local db = mnr.import('server/player/db', 'lua', true)
-local MnrPlayer = mnr.import('server/player/class', 'lua', true)
+local MnrGroups = require 'server.groups.registry'
+local playersCache = require 'server.player.registry'
+local utils = require 'server.player.utils'
+local db = require 'server.player.database'
+local MnrPlayer = require 'server.player.class'
 
 GlobalState:set('MaxClients', GetConvarInt('sv_maxclients', 48), true)
 GlobalState:set('OnlinePlayers', 0, true)
 
-local function _doLogin(loginId, name, deferrals)
-    deferrals.update(('Hi %s. We are checking your identifiers in database...'):format(name))
+local function login(tempId, name, deferrals)
+    deferrals.update(mnr.i18n('deferrals_checks_data', name))
 
-    local identifiers = utils.getIdentifiers(loginId)
-    if not identifiers.license2 then
-        deferrals.done('Missing license2.')
+    local ids, tks = utils.getIdentifiers(tempId)
+    if not ids.license2 then
+        Wait(0)
+        deferrals.done(mnr.i18n('deferrals_missing_ids'))
         return
     end
 
-    local userId = db.userLogin(identifiers, maxCharacters)
-    if userId then
-        playersCache.addQueue(loginId, userId --[[@as number]])
-        deferrals.done()
-    else
-        deferrals.done('Login error, retry later.')
+    ---@todo create & update or load & update user
+    if not userId then
+        Wait(0)
+        deferrals.done(mnr.i18n('deferrals_login_error'))
+        return
     end
+
+    ---@todo search if is banned
+    if ban then
+        Wait(0)
+        deferrals.done(mnr.i18n('deferrals_banned_card'))
+        return
+    end
+
+    playersCache.addQueue(tempId, userId)
+
+    Wait(0)
+
+    deferrals.done()
 end
 
--- Function attached to "playerConnecting" handler. Note: loginId is converted to string because in playerJoining the type is string
 ---@param name string The name of the connecting player
 ---@param deferrals FiveMConnectingDeferrals
 local function onPlayerConnecting(name, _, deferrals)
-    local loginId = tostring(source)
+    local tempId = source
 
     deferrals.defer()
 
     Wait(0)
 
-    if GlobalState.OnlinePlayers == GlobalState.MaxClients then
-        deferrals.done('Max Players limit reached, retry when a player slot becomes available.')
+    if GlobalState.OnlinePlayers >= GlobalState.MaxClients then
+        deferrals.done(mnr.i18n('deferrals_server_full'))
         return
     end
 
-    if adaptiveCard then
+    ---@todo implement logic for SERVER_LOCK
+    if SERVER_LOCK then
+        deferrals.done(mnr.i18n('deferrals_server_lock'))
+        return
+    end
+
+    if ADAPTIVE_CARD then
         exports.mnr_adaptivecard:PresentCard(name, deferrals, function(accepted)
             if not accepted then
                 return
             end
 
-            _doLogin(loginId, name, deferrals)
+            login(tempId, name, deferrals)
         end)
-    else
-        _doLogin(loginId, name, deferrals)
+        return
     end
+
+    login(tempId, name, deferrals)
 end
 
 AddEventHandler('playerConnecting', onPlayerConnecting)
 
----@param loginId string
-local function onPlayerJoining(loginId)
+---@param tempId string
+local function onPlayerJoining(tempId)
     local src = source
+    local loginId = tonumber(tempId)
     local userId = playersCache.getQueue(loginId)
 
     if not userId then

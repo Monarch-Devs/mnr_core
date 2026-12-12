@@ -1,0 +1,8 @@
+{
+    "deferrals_server_full": "The server has reached its maximum player capacity. Please try again when a slot becomes available.",
+    "deferrals_server_lock": "The server is currently locked and not accepting new players. Please try again later.",
+    "deferrals_checks_data": "Hi %s. We are checking your identifiers in database...",
+    "deferrals_missing_ids": "We couldn't find license2 among your IDs. Login denied.",
+    "deferrals_login_error": "Login failed. Please try again later.",
+    "deferrals_banned_card": "You are banned from this server"
+}

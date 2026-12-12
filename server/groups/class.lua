@@ -1,5 +1,6 @@
-local moneyTypes = mnr.import('config/moneyTypes', 'lua', true)
-local db = mnr.import('server/groups/db', 'lua', true)
+local moneyTypes = require 'config.moneyTypes'
+
+local db = require 'server.groups.database'
 
 ---@param name string
 ---@return table

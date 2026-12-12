@@ -3,34 +3,34 @@ local _players = {}
 local _users = {}
 local _characters = {}
 
----@class PlayersCache
-local playersCache = {}
+---@class MnrPlayersRegistry
+local registry = {}
 
-function playersCache.addQueue(loginId, userId)
+function registry.addQueue(loginId, userId)
     _queue[loginId] = userId
 end
 
-function playersCache.getQueue(loginId)
+function registry.getQueue(loginId)
     return _queue[loginId]
 end
 
-function playersCache.removeQueue(loginId)
+function registry.removeQueue(loginId)
     _queue[loginId] = nil
 end
 
-function playersCache.addPlayer(src, player)
+function registry.addPlayer(src, player)
     _players[src] = player
 end
 
-function playersCache.getPlayer(src)
+function registry.getPlayer(src)
     return _players[src]
 end
 
-function playersCache.getAllPlayers()
+function registry.getAllPlayers()
     return _players
 end
 
-function playersCache.removePlayer(src)
+function registry.removePlayer(src)
     local player = _players[src]
     if not player then return end
 
@@ -43,24 +43,24 @@ function playersCache.removePlayer(src)
     _players[src] = nil
 end
 
-function playersCache.addCharLink(src, charId)
+function registry.addCharLink(src, charId)
     _characters[charId] = src
 end
 
-function playersCache.addUserLink(src, userId)
+function registry.addUserLink(src, userId)
     _users[userId] = src
 end
 
-function playersCache.getByUserId(userId)
+function registry.getByUserId(userId)
     local src = _users[userId]
 
     return src and _players[src] or false
 end
 
-function playersCache.getByCharId(charId)
+function registry.getByCharId(charId)
     local src = _characters[charId]
 
     return src and _players[src] or false
 end
 
-return playersCache
+return registry
