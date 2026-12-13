@@ -3,7 +3,7 @@
 CREATE TABLE IF NOT EXISTS `groups` (
     `name` VARCHAR(64) NOT NULL,
     `label` VARCHAR(64) NOT NULL,
-    `category` VARCHAR(32) NOT NULL,
+    `kind` ENUM('civ', 'gov', 'ems', 'ilg') NOT NULL,
     PRIMARY KEY (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -35,9 +35,9 @@ CREATE TABLE IF NOT EXISTS `users` (
 
 CREATE TABLE IF NOT EXISTS `users_identifiers` (
     `user_id` INT UNSIGNED NOT NULL,
-    `category` VARCHAR(32) NOT NULL,
+    `kind` ENUM('license', 'license2', 'fivem', 'steam', 'discord', 'hwid') NOT NULL,
     `value` VARCHAR(128) NOT NULL,
-    PRIMARY KEY (`category`, `value`),
+    PRIMARY KEY (`kind`, `value`),
     INDEX `idx_user_id` (`user_id`),
     CONSTRAINT `fk_user_identifiers` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS `admins` (
 CREATE TABLE IF NOT EXISTS `users_mod_actions` (
     `action_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     `user_id` INT UNSIGNED NOT NULL,
-    `category` ENUM('ban', 'warn', 'kick', 'note') NOT NULL,
+    `kind` ENUM('ban', 'warn', 'kick', 'note') NOT NULL,
     `author_id` INT UNSIGNED DEFAULT NULL,
     `reason` TEXT NOT NULL,
     `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -125,7 +125,7 @@ CREATE TABLE IF NOT EXISTS `char_money` (
 CREATE TABLE IF NOT EXISTS `char_groups` (
     `char_id` INT UNSIGNED NOT NULL,
     `slot` TINYINT UNSIGNED NOT NULL,
-    `cat` VARCHAR(32) NOT NULL,
+    `kind` ENUM('civ', 'gov', 'ems', 'ilg') NOT NULL,
     `name` VARCHAR(64) NOT NULL,
     `grade` TINYINT UNSIGNED NOT NULL DEFAULT 1,
     `duty` TINYINT(1) NOT NULL DEFAULT 0,

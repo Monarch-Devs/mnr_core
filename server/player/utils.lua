@@ -1,6 +1,6 @@
 local sanitizer = require 'config.sanitizer'
 
-local TRACKED_IDENTIFIERS = { license = true, license2 = true, fivem = true, steam = true, discord = true }
+local KINDS = { license = true, license2 = true, fivem = true, steam = true, discord = true }
 
 local utils = {}
 
@@ -45,17 +45,22 @@ end
 function utils.getIdentifiers(tempId)
     local ids = {}
     for _, identifier in ipairs(GetPlayerIdentifiers(tempId)) do
-        local category = identifier:match('^([%w]+):')
-        if category and TRACKED_IDENTIFIERS[category] then
-            ids[category] = identifier
+        local kind = identifier:match('^([%w]+):')
+        if kind and KINDS[kind] then
+            ids[kind] = identifier
         end
     end
 
-    local tks = {}
+    local tks, present = {}, {}
     for i = 0, GetNumPlayerTokens(tempId) - 1 do
         local token = GetPlayerToken(tempId, i)
-        tks[#tks + 1] = token
+        if not present[token] then
+            present[token] = true
+            tks[#tks + 1] = token
+        end
     end
+
+    present = nil
 
     return ids, tks
 end

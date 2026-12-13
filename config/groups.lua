@@ -2,14 +2,14 @@ return {
     -- This is a default group only for visual when group is false (Don't change 'default' name)
     ['default'] = {
         label = 'Civilian',
-        cat = 'CIV',
+        kind = 'civ',
         grades = {
             [1] = { label = 'Unemployed' },
         },
     },
     ['lspd'] = {
         label = 'LSPD',
-        cat = 'GOV',
+        kind = 'gov',
         grades = {
             [1] = { label = 'Police Officer I' },
             [2] = { label = 'Police Officer II' },
@@ -38,7 +38,7 @@ return {
     },
     ['lsmd'] = {
         label = 'LSMD',
-        cat = 'EMS',
+        kind = 'ems',
         grades = {
             [1] = { label = 'Observer' },
             [2] = { label = 'Medical Student I' },
@@ -67,7 +67,7 @@ return {
     },
     ['cartel'] = {
         label = 'Cartel',
-        cat = 'ILG',
+        kind = 'ilg',
         grades = {
             [1] = { label = 'Recruit' },
             [2] = { label = 'Member' },

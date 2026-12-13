@@ -20,7 +20,7 @@ local function removeOrphanGrades()
     local minGradeByGroup = {}
 
     for name, group in pairs(groups) do
-        db.addGroup(name, group.label, group.cat)
+        db.addGroup(name, group.label, group.kind)
         db.addGrades(name, group.grades)
 
         local dbGrades = db.getGroupGrades(name) or {}
@@ -55,7 +55,7 @@ local function removeAssignedGrades(minGradeByGroup)
             end
         end
 
-        MnrGroups.add(name, MnrGroup.new(name, group.cat, { boss = group.boss, fund = group.fund }))
+        MnrGroups.add(name, MnrGroup.new(name, group.kind, { boss = group.boss, fund = group.fund }))
     end
 end
 
@@ -133,7 +133,7 @@ mnr.rpc.handle('mnr_core:server:GroupBossAction', function(source, targetCharId,
             return false, 'already_in_group'
         end
 
-        local success, actionErr = target:addGroup(group.cat, groupName, grade)
+        local success, actionErr = target:addGroup(group.kind, groupName, grade)
         if not success then
             return false, actionErr
         end

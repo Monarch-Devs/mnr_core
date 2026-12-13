@@ -28,16 +28,10 @@ For the Monarch Framework, we have adopted a date management convention that pro
 - Easy conversion into multiple user-friendly date formats
 - Reduced overhead when handling dates (avoiding repeated string parsing and allowing direct use of UNIX timestamps)
 
-```mermaid
-flowchart LR
-    DB[Database ISO date yyyy-mm-dd]
-    LUA[Lua unix timestamp seconds]
-    NUI[JS unix timestamp ms]
-
-    DB -->|convert to timestamp| LUA
-    LUA -->|multiply 1000| NUI
-    NUI -->|divide 1000| LUA
-    LUA -->|format date string| DB
+```ini
+    # Convars note
+    set mnr:primary_auth "license2"
+    set mnr:min_ids_auth 3
 ```
 
 ## LICENSE

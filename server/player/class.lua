@@ -58,7 +58,7 @@ local function _loadGroups(charId)
 
     for _, group in ipairs(data) do
         if group.slot >= 1 and group.slot <= maxGroups then
-            groups[group.slot] = { cat = group.cat, name = group.name, grade = group.grade, duty = group.duty == 1 }
+            groups[group.slot] = { kind = group.kind, name = group.name, grade = group.grade, duty = group.duty == 1 }
         end
     end
 
@@ -240,7 +240,7 @@ function MnrPlayer:setMoney(moneyType, amount, operator)
     return true
 end
 
-function MnrPlayer:addGroup(cat, name, grade)
+function MnrPlayer:addGroup(kind, name, grade)
     if _findByName(self.groups, name) then
         return false, 'name_taken'
     end
@@ -250,8 +250,8 @@ function MnrPlayer:addGroup(cat, name, grade)
         return false, 'no_free_slot'
     end
 
-    db.saveGroup(self.charId, slot, { cat = cat, name = name, grade = grade, duty = false })
-    self.groups[slot] = { cat = cat, name = name, grade = grade, duty = false }
+    db.saveGroup(self.charId, slot, { kind = kind, name = name, grade = grade, duty = false })
+    self.groups[slot] = { kind = kind, name = name, grade = grade, duty = false }
 
     TriggerEvent('mnr:server:OnGroupChanged', self.source, name, grade)
     TriggerClientEvent('mnr:client:OnGroupChanged', self.source, name, grade)
@@ -259,7 +259,7 @@ function MnrPlayer:addGroup(cat, name, grade)
     return true
 end
 
-function MnrPlayer:setGroup(slot, cat, name, grade)
+function MnrPlayer:setGroup(slot, kind, name, grade)
     if slot < 1 or slot > maxGroups then
         return false, 'invalid_slot'
     end
@@ -268,8 +268,8 @@ function MnrPlayer:setGroup(slot, cat, name, grade)
         return false, 'name_taken'
     end
 
-    db.saveGroup(self.charId, slot, { cat = cat, name = name, grade = grade, duty = false })
-    self.groups[slot] = { cat = cat, name = name, grade = grade, duty = false }
+    db.saveGroup(self.charId, slot, { kind = kind, name = name, grade = grade, duty = false })
+    self.groups[slot] = { kind = kind, name = name, grade = grade, duty = false }
 
     return true
 end

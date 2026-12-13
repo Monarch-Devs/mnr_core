@@ -21,10 +21,10 @@ end
 local MnrGroup = {}
 MnrGroup.__index = MnrGroup
 
-function MnrGroup.new(name, cat, perms)
+function MnrGroup.new(name, kind, perms)
     return setmetatable({
         name = name,
-        cat = cat,
+        kind = kind,
         duty = {},
         online = {},
         offline = {},

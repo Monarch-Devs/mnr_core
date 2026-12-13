@@ -17,9 +17,9 @@ function database.getGroupsNames()
     return groupNames
 end
 
-local ADD_GROUP = 'INSERT INTO `groups` (`name`, `label`, `cat`) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE `label` = VALUES(`label`), `cat` = VALUES(`cat`)'
-function database.addGroup(name, label, cat)
-    mnr_sql.prepare(ADD_GROUP, { name, label, cat })
+local ADD_GROUP = 'INSERT INTO `groups` (`name`, `label`, `kind`) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE `label` = VALUES(`label`), `kind` = VALUES(`kind`)'
+function database.addGroup(name, label, kind)
+    mnr_sql.prepare(ADD_GROUP, { name, label, kind })
 end
 
 local DELETE_GROUP = 'DELETE FROM `groups` WHERE `name` = ?'
@@ -58,12 +58,12 @@ function database.deleteGrade(name, grade)
     mnr_sql.prepare(DELETE_GRADE, { name, grade })
 end
 
-local GET_CHAR_GROUPS = 'SELECT `charId`, `grade` FROM `char_groups` WHERE `name` = ?'
+local GET_CHAR_GROUPS = 'SELECT `char_id`, `grade` FROM `char_groups` WHERE `name` = ?'
 function database.getCharGroups(name)
     return mnr_sql.query(GET_CHAR_GROUPS, { name })
 end
 
-local UPDATE_CHAR_GROUP_GRADE = 'UPDATE `char_groups` SET `grade` = ? WHERE `charId` = ? AND `name` = ?'
+local UPDATE_CHAR_GROUP_GRADE = 'UPDATE `char_groups` SET `grade` = ? WHERE `char_id` = ? AND `name` = ?'
 function database.updateCharGroupGrade(charId, name, grade)
     mnr_sql.prepare(UPDATE_CHAR_GROUP_GRADE, { grade, charId, name })
 end

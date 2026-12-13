@@ -2,7 +2,10 @@
     "deferrals_server_full": "The server has reached its maximum player capacity. Please try again when a slot becomes available.",
     "deferrals_server_lock": "The server is currently locked and not accepting new players. Please try again later.",
     "deferrals_checks_data": "Hi %s. We are checking your identifiers in database...",
-    "deferrals_missing_ids": "We couldn't find license2 among your IDs. Login denied.",
     "deferrals_login_error": "Login failed. Please try again later.",
-    "deferrals_banned_card": "You are banned from this server"
+    "deferrals_missing_primary": "Your %s identifier is required to join this server. Login denied.",
+    "deferrals_min_ids": "At least %d identifiers are required to join this server. Login denied.",
+    "deferrals_link_ambiguous": "Your account could not be verified automatically. Please contact the staff.",
+    "deferrals_busy": "A connection for your account is already in progress. Please wait a moment.",
+    "deferrals_banned_card": "You are banned from this server. Reason: %s. Duration: %s"
 }

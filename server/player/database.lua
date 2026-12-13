@@ -1,9 +1,110 @@
+local function repack(ids, tks)
+    local result, count = {}, 0
+    for kind, value in pairs(ids) do
+        count += 1
+        result[count] = { kind, value }
+    end
+
+    for i = 1, #tks do
+        count += 1
+        result[count] = { 'hwid', tks[i] }
+    end
+
+    return result
+end
+
 ---@class PlayerDB
 local database = {}
 
-local SEARCH_USER = 'SELECT `user_id` FROM `users_identifiers` WHERE `category` = ? AND `value` = ? LIMIT 1'
-function database.searchUser(category, value)
-    return mnr_sql.scalar(SEARCH_USER, { category, value })
+function database.findLinks(ids, tks)
+    local list = repack(ids, tks)
+    local clauses, params = {}, {}
+    for i = 1, #list do
+        clauses[i] = '(`kind` = ? AND `value` = ?)'
+        params[#params + 1] = list[i][1]
+        params[#params + 1] = list[i][2]
+    end
+
+    local rows, err = mnr_sql.query('SELECT `user_id`, `kind`, `value` FROM `users_identifiers` WHERE '..table.concat(clauses, ' OR '), params)
+    if err then
+        error(('"findLinks" failed (mysql errno %d)'):format(err))
+    end
+
+    return rows or {}
+end
+
+function database.createUser(ids, tokens, maxCharacters, primaryKind)
+    local list = repack(ids, tokens)
+    local rows, params = {}, {}
+    for i = 1, #list do
+        rows[i] = '(LAST_INSERT_ID(), ?, ?)'
+        params[#params + 1] = list[i][1]
+        params[#params + 1] = list[i][2]
+    end
+
+    local success, err = mnr_sql.transaction({
+        { query = 'INSERT INTO `users` (`last_login`) VALUES (NOW())', values = {} },
+        { query = 'INSERT INTO `char_slots` (`user_id`, `slots`) VALUES (LAST_INSERT_ID(), ?)', values = { maxCharacters } },
+        { query = 'INSERT INTO `users_identifiers` (`user_id`, `kind`, `value`) VALUES '..table.concat(rows, ', ')..' ON DUPLICATE KEY UPDATE `user_id` = `user_id`', values = params },
+    })
+
+    if not success then
+        error(('createUser failed (mysql errno %s)'):format(tostring(err)), 0)
+    end
+
+    local userId, err2 = mnr_sql.scalar('SELECT `user_id` FROM `users_identifiers` WHERE `kind` = ? AND `value` = ? LIMIT 1', { primaryKind, ids[primaryKind] })
+    if err2 then
+        error(('"createUser/readback" failed (mysql errno %d)'):format(err2))
+    end
+
+    if not userId then
+        error('createUser readback returned no user', 0)
+    end
+
+    return userId
+end
+
+function database.upsertIds(userId, knownRows, ids, tks)
+    local known = {}
+    for i = 1, #knownRows do
+        known[knownRows[i].kind..'\0'..knownRows[i].value] = true
+    end
+
+    local list, values, params = repack(ids, tks), {}, {}
+    for i = 1, #list do
+        if not known[list[i][1]..'\0'..list[i][2]] then
+            values[#values + 1] = '(?, ?, ?)'
+            params[#params + 1] = userId
+            params[#params + 1] = list[i][1]
+            params[#params + 1] = list[i][2]
+        end
+    end
+
+    if #values == 0 then return end
+
+    local _, err = mnr_sql.prepare('INSERT INTO `users_identifiers` (`user_id`, `kind`, `value`) VALUES '..table.concat(values, ', ')..' ON DUPLICATE KEY UPDATE `user_id` = `user_id`', params)
+    if err then
+        error(('"upsertIds" failed (mysql errno %d)'):format(err))
+    end
+end
+
+function database.getActiveBan(userIds)
+    local marks = {}
+    for i = 1, #userIds do
+        marks[i] = '?'
+    end
+
+    local row, err = mnr_sql.single('SELECT `action_id`, `user_id`, `reason`, IF(`expiration` IS NULL, NULL, TIMESTAMPDIFF(SECOND, NOW(), `expiration`)) AS `remaining` FROM `users_mod_actions` WHERE `kind` = "ban" AND `revoked_at` IS NULL AND (`expiration` IS NULL OR `expiration` > NOW()) AND `user_id` IN ('..table.concat(marks, ', ')..') ORDER BY (`expiration` IS NULL) DESC, `expiration` DESC LIMIT 1', userIds)
+    if err then
+        error(('"getActiveBan" failed (mysql errno %d)'):format(err))
+    end
+
+    return row
+end
+
+local SEARCH_USER = 'SELECT `user_id` FROM `users_identifiers` WHERE `kind` = ? AND `value` = ? LIMIT 1'
+function database.searchUser(kind, value)
+    return mnr_sql.scalar(SEARCH_USER, { kind, value })
 end
 
 local UPSERT_USER = 'INSERT INTO `users` (`license`, `license2`, `fivem`, `steam`, `discord`) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE `license` = COALESCE(VALUES(`license`), `license`), `fivem` = COALESCE(VALUES(`fivem`), `fivem`), `steam` = COALESCE(VALUES(`steam`), `steam`), `discord` = COALESCE(VALUES(`discord`), `discord`)'
@@ -108,14 +209,14 @@ function database.saveStatus(charId, data)
     mnr_sql.prepare(SAVE_STATUS, { charId, data.health, data.armour, data.hunger, data.thirst, data.stress })
 end
 
-local GET_GROUPS = 'SELECT `slot`, `cat`, `name`, `grade`, `duty` FROM `char_groups` WHERE `charId` = ? ORDER BY `slot` ASC'
+local GET_GROUPS = 'SELECT `slot`, `kind`, `name`, `grade`, `duty` FROM `char_groups` WHERE `charId` = ? ORDER BY `slot` ASC'
 function database.getGroups(charId)
     return mnr_sql.query(GET_GROUPS, { charId })
 end
 
-local SAVE_GROUP = 'INSERT INTO `char_groups` (`charId`, `slot`, `cat`, `name`, `grade`, `duty`) VALUES (?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE `cat` = VALUES(`cat`), `name` = VALUES(`name`), `grade` = VALUES(`grade`), `duty` = VALUES(`duty`)'
+local SAVE_GROUP = 'INSERT INTO `char_groups` (`charId`, `slot`, `kind`, `name`, `grade`, `duty`) VALUES (?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE `kind` = VALUES(`kind`), `name` = VALUES(`name`), `grade` = VALUES(`grade`), `duty` = VALUES(`duty`)'
 function database.saveGroup(charId, slot, data)
-    mnr_sql.prepare(SAVE_GROUP, { charId, slot, data.cat, data.name, data.grade, data.duty and 1 or 0 })
+    mnr_sql.prepare(SAVE_GROUP, { charId, slot, data.kind, data.name, data.grade, data.duty and 1 or 0 })
 end
 
 local DELETE_GROUP_SLOT = 'DELETE FROM `char_groups` WHERE `charId` = ? AND `slot` = ?'

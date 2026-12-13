@@ -14,24 +14,24 @@
 
 ---@alias MnrUserHwIdentifiers string[]
 
----@alias GroupCategories 'CIV' | 'GOV' | 'EMS' | 'ILG'
+---@alias GroupKinds 'civ' | 'gov' | 'ems' | 'ilg'
 ---@alias MoneyTypes 'money' | 'bank' | 'black_money'
 
 ---@class MnrDbGroup
 ---@field name string
 ---@field label string
----@field category GroupCategories
+---@field kind GroupKinds
 
 ---@class MnrGroup
 ---@field name string
----@field cat string
+---@field kind string
 ---@field duty table
 ---@field online table
 ---@field offline table
 ---@field boss table<number, table<string, boolean>>
 ---@field fund table<number, table<string, boolean>>
 ---@field money table<MoneyTypes, number>?
----@field new fun(name: string, cat: string, perms: table): self
+---@field new fun(name: string, kind: string, perms: table): self
 ---@field saveMoney fun(self: self)
 ---@field getMoney fun(self: self, moneyType: string): number
 ---@field setMoney fun(self: self, moneyType: string, amount: number, operator: '+' | '-'): boolean
@@ -39,7 +39,7 @@
 
 ---@class MnrGroupsDatabase
 ---@field getGroupsNames fun(): table<string, true> | false                                                             Database function to get a groups map for cleanup
----@field addGroup fun(name: string, label: string, category: GroupCategories)                                          Database function to update a group
+---@field addGroup fun(name: string, label: string, kind: GroupKinds)                                                   Database function to update a group
 ---@field deleteGroup fun(name: string)                                                                                 Database function to delete an unused group
 ---@field getGroupGrades fun(name: string): table<number, true> | false                                                 Database function to get a grades map for cleanup
 ---@field addGrades fun(name: string, grades: table)                                                                    Database function to update grades
@@ -53,7 +53,7 @@
 ---@field add fun(name: string, group: MnrGroup)
 ---@field get fun(name: string): MnrGroup | false
 ---@field getAll fun(): table<string, MnrGroup>
----@field getCategory fun(category: GroupCategories): table<number, MnrGroup> | false 
+---@field getKind fun(kind: GroupKinds): table<number, MnrGroup> | false 
 
 ---@class PlayerBio
 ---@field firstname string
@@ -88,8 +88,8 @@
 ---@field saveChar fun(self: self)
 ---@field getMoney fun(self: self, moneyType: string): number
 ---@field setMoney fun(self: self, moneyType: string, amount: number, operator?: '+' | '-'): boolean
----@field addGroup fun(self: self, cat: string, name: string, grade: number): boolean, string?
----@field setGroup fun(self: self, slot: number, cat: string, name: string, grade: number): boolean, string?
+---@field addGroup fun(self: self, kind: string, name: string, grade: number): boolean, string?
+---@field setGroup fun(self: self, slot: number, kind: string, name: string, grade: number): boolean, string?
 ---@field getGroup fun(self: self, name: string): table | false, number?
 ---@field removeGroup fun(self: self, slot: number): boolean, string?
 ---@field setGrade fun(self: self, slot: number, grade: number): boolean, string?
@@ -101,7 +101,7 @@
 ---@field degradeStatus fun(self: self)                                                                                 Internal function to loop it simulating status decrease
 
 ---@class PlayerDB
----@field searchUser fun(category: string, value: string): number?, number?
+---@field searchUser fun(kind: string, value: string): number?, number?
 ---@field userLogin fun(identifiers: table, maxCharacters: number): number | false                                      Used to register or update a user during login
 ---@field getUserSlots fun(userId: number): number | false                                                              Used to get user's character max slots
 ---@field getUserCharacters fun(userId: number, slots: number): table<number, table>                                    Used to get user's character slots and all their characters
@@ -124,7 +124,7 @@
 ---@class MnrPlayersRegistry
 ---@field addQueue fun(loginId: string, userId: number)                                                                 Used to add a player with his loginId to caching queue
 ---@field getQueue fun(loginId: string): number                                                                         Used to get player's userId using his loginId after a NetId is assigned
----@field removeQueue fun(loginId: string)                                                                              Used to cleanup the queue table after the player is in main table
+---@field delQueue fun(loginId: string)                                                                              Used to cleanup the queue table after the player is in main table
 ---@field addPlayer fun(src: number, player: MnrPlayer)                                                                 Used to add a player with an assigned NetId
 ---@field getPlayer fun(src: number): MnrPlayer                                                                         Used to get a player using his NetId
 ---@field getAllPlayers fun(): table<number, MnrPlayer>                                                                 Used to get all players

@@ -14,7 +14,7 @@ function registry.getQueue(loginId)
     return _queue[loginId]
 end
 
-function registry.removeQueue(loginId)
+function registry.delQueue(loginId)
     _queue[loginId] = nil
 end
 
