@@ -4,7 +4,7 @@ game 'gta5'
 name 'mnr_core'
 description 'Monarch Devs Framework'
 author 'IlMelons'
-version '2.0.0'
+version '2.0.1'
 repository 'https://github.com/Monarch-Devs/mnr_core'
 checker 'https://raw.githubusercontent.com/Monarch-Devs/mnr_core/refs/heads/main/version.json'
 
